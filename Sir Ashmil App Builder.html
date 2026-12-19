@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sir Ashmil App Builder</title>
+<meta name="claude:search" content="A demo no-code app builder dashboard called Ashmil Builder. Sign up with a name and email, create apps, add heading, button, image and text components, pick templates and preview a publish URL. Dark purple and cyan interface. Similar to a website builder or app maker dashboard.">
+<style>
+:root { color-scheme: dark; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #080b18; color: white; }
+button { padding: 12px 20px; border: 0; border-radius: 10px; background: linear-gradient(120deg,#8b5cf6,#22d3ee); color: white; cursor: pointer; font-weight: bold; margin: 3px 0; }
+input { padding: 12px; border-radius: 8px; border: 1px solid #39415e; background: #11172b; color: white; width: 100%; }
+header { padding: 20px; background: #11172b; border-bottom: 1px solid #293453; display: flex; justify-content: space-between; }
+.logo { font-size: 22px; font-weight: bold; color: #a78bfa; }
+.login { max-width: 400px; margin: 70px auto; padding: 30px; background: #141d35; border-radius: 20px; }
+.login h1 { text-align: center; }
+.login input { margin: 10px 0; }
+.dashboard { display: none; }
+.sidebar { width: 220px; background: #0c1225; min-height: 100vh; padding: 20px; float: left; }
+.sidebar button { width: 100%; margin: 6px 0; background: #202a47; }
+.content { margin-left: 220px; padding: 25px; }
+.card { background: #141d35; padding: 20px; border-radius: 15px; margin-bottom: 15px; }
+.grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 15px; }
+.domain { color: #22d3ee; font-weight: bold; }
+#toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #202a47; border: 1px solid #8b5cf6; padding: 12px 20px; border-radius: 10px; display: none; z-index: 20; max-width: 90%; }
+@media(max-width:650px) {
+  .sidebar { width: 100%; min-height: auto; float: none; }
+  .content { margin-left: 0; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ ASHMIL BUILDER</div><span>APP BUILDER PRO</span></header>
+
+<div id="login" class="login">
+  <h1>Welcome</h1>
+  <p>Create your Ashmil Builder account</p>
+  <input id="username" placeholder="Your name">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Sign Up / Log In</button>
+</div>
+
+<div id="dashboard" class="dashboard">
+  <div class="sidebar">
+    <h2>ASHMIL</h2>
+    <button onclick="showPage('home')">Dashboard</button>
+    <button onclick="showPage('workspace')">Workspace</button>
+    <button onclick="showPage('apps')">My Apps</button>
+    <button onclick="showPage('templates')">Templates</button>
+    <button onclick="showPage('publish')">Publish</button>
+    <button onclick="showPage('billing')">Billing</button>
+    <button onclick="showPage('settings')">Settings</button>
+    <button onclick="logout()">Log Out</button>
+  </div>
+  <div class="content">
+    <section id="home" class="page">
+      <div class="card">
+        <h1>Welcome to Ashmil Builder ✨</h1>
+        <p>Build your own applications easily.</p>
+        <button onclick="showPage('workspace')">Create New App</button>
+      </div>
+      <div class="grid">
+        <div class="card"><h2>My Apps</h2><h1 id="appCount">0</h1></div>
+        <div class="card"><h2>Credits</h2><h1>Unlimited ∞</h1></div>
+      </div>
+    </section>
+    <section id="workspace" class="page" style="display:none">
+      <div class="card">
+        <h1>App Workspace</h1>
+        <input id="appName" placeholder="Enter app name"><br><br>
+        <button onclick="createApp()">Create App</button>
+      </div>
+      <div class="card">
+        <h2>App Components</h2>
+        <button onclick="addComponent('Heading')">Add Heading</button>
+        <button onclick="addComponent('Button')">Add Button</button>
+        <button onclick="addComponent('Image')">Add Image</button>
+        <button onclick="addComponent('Text')">Add Text</button>
+        <div id="preview"></div>
+      </div>
+    </section>
+    <section id="apps" class="page" style="display:none">
+      <div class="card"><h1>My Applications</h1><div id="appList"></div></div>
+    </section>
+    <section id="templates" class="page" style="display:none">
+      <div class="card">
+        <h1>Templates</h1>
+        <button onclick="template('Business Website')">Business Website</button>
+        <button onclick="template('Shopping App')">Shopping App</button>
+        <button onclick="template('Education App')">Education App</button>
+        <button onclick="template('Portfolio')">Portfolio</button>
+      </div>
+    </section>
+    <section id="publish" class="page" style="display:none">
+      <div class="card">
+        <h1>Publish Your App</h1>
+        <input id="domain" placeholder="your-app">
+        <p class="domain" id="domainPreview">your-app.sirashmil.pro</p>
+        <button onclick="saveDomain()">Save URL</button>
+        <button onclick="publish()">Publish App</button>
+      </div>
+    </section>
+    <section id="billing" class="page" style="display:none">
+      <div class="card">
+        <h1>Billing &amp; Credits</h1>
+        <h2>Unlimited Credits ∞</h2>
+        <p>Demo billing dashboard.</p>
+        <p>No real payments are connected.</p>
+      </div>
+    </section>
+    <section id="settings" class="page" style="display:none">
+      <div class="card">
+        <h1>Settings</h1>
+        <input id="settingName" placeholder="Change your name"><br><br>
+        <button onclick="saveSettings()">Save Settings</button>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+let apps = [];
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = "none", 2500);
+}
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+function login() {
+  const name = document.getElementById("username").value;
+  const email = document.getElementById("email").value;
+  if (!name || !email) { toast("Please enter your name and email"); return; }
+  store("ashmilUser", name);
+  document.getElementById("login").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  showPage("home");
+}
+function logout() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("login").style.display = "block";
+}
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p => p.style.display = "none");
+  document.getElementById(page).style.display = "block";
+}
+function createApp() {
+  const name = document.getElementById("appName").value;
+  if (!name) { toast("Enter app name"); return; }
+  apps.push(name); updateApps(); toast("App created!");
+}
+function updateApps() {
+  document.getElementById("appCount").innerText = apps.length;
+  const list = document.getElementById("appList");
+  list.innerHTML = "";
+  apps.forEach(n => {
+    const d = document.createElement("div");
+    d.className = "card"; d.textContent = n; list.appendChild(d);
+  });
+}
+function addComponent(type) {
+  const el = document.createElement("div");
+  el.className = "card"; el.innerText = type + " Component";
+  document.getElementById("preview").appendChild(el);
+}
+function template(name) {
+  document.getElementById("appName").value = name;
+  showPage("workspace");
+}
+function saveDomain() {
+  const d = document.getElementById("domain").value;
+  if (!d) { toast("Enter a domain name"); return; }
+  document.getElementById("domainPreview").innerText = d + ".sirashmil.pro";
+  toast("URL saved");
+}
+function publish() { toast("Demo publish requested. Hosting is not connected yet."); }
+function saveSettings() {
+  const name = document.getElementById("settingName").value;
+  if (name) store("ashmilUser", name);
+  toast("Settings saved");
+}
+document.getElementById("domain").addEventListener("input", function() {
+  document.getElementById("domainPreview").innerText = (this.value || "your-app") + ".sirashmil.pro";
+});
+</script>
+</body>
+</html>
